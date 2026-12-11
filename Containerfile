@@ -11,7 +11,7 @@ RUN dnf -y swap ffmpeg-free ffmpeg --allowerasing && \
     dnf -y install intel-media-driver
 
 # Install the Sway desktop group plus your requested packages
-RUN dnf -y install \
+RUN dnf -y --skip-unavailable install \
       @sway-desktop-environment \
       aspell \
       aspell-de \
@@ -39,7 +39,7 @@ RUN dnf -y install \
       w3m \
       yt-dlp \
       zathura \
-      zathura-plugin-pdf-mupdf && \
+      zathura-pdf-mupdf && \
     dnf clean all
 
 # Copy system-wide configuration files into /etc
