@@ -26,15 +26,15 @@ jobs:
       - name: Build rootfs and chunked image
         run: |
           IMAGE_NAME="ghcr.io/${{ github.repository_owner }}/fedora-sway-bootc:latest"
+          rm -rf out
           sudo buildah build --target rootfs -t localhost/rootfs:latest .
-          CONFIG_STR="$(sudo buildah inspect --format '{{json .Config}}' localhost/rootfs:latest)"
           sudo buildah build \
             --skip-unused-stages=false \
-            --build-arg "CHUNKAH_CONFIG_STR=${CONFIG_STR}" \
+            --build-arg 'CHUNKAH_CONFIG_STR={"version":0}' \
             -v "$(pwd):/run/src" \
             --security-opt=label=disable \
             -t "$IMAGE_NAME" .
-          rm -rf out
+          sudo rm -rf out
 
       - name: Push image to ghcr.io
         run: |
