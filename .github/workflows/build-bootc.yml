@@ -1,0 +1,42 @@
+name: Build Fedora bootc Sway Image
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Free disk space on runner
+        run: sudo rm -rf /opt/hostedtoolcache
+
+      - name: Log in to ghcr.io
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | sudo buildah login -u "${{ github.actor }}" --password-stdin ghcr.io
+
+      - name: Build rootfs and chunked image
+        run: |
+          IMAGE_NAME="ghcr.io/${{ github.repository_owner }}/fedora-sway-bootc:latest"
+          sudo buildah build --target rootfs -t localhost/rootfs:latest .
+          CONFIG_STR="$(sudo buildah inspect --format '{{json .Config}}' localhost/rootfs:latest)"
+          sudo buildah build \
+            --skip-unused-stages=false \
+            --build-arg "CHUNKAH_CONFIG_STR=${CONFIG_STR}" \
+            -v "$(pwd):/run/src" \
+            --security-opt=label=disable \
+            -t "$IMAGE_NAME" .
+          rm -rf out
+
+      - name: Push image to ghcr.io
+        run: |
+          IMAGE_NAME="ghcr.io/${{ github.repository_owner }}/fedora-sway-bootc:latest"
+          sudo buildah push "$IMAGE_NAME"
