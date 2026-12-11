@@ -11,7 +11,7 @@ RUN dnf -y swap ffmpeg-free ffmpeg --allowerasing && \
     dnf -y install intel-media-driver
 
 # Install the Sway desktop group plus your requested packages
-RUN dnf -y --skip-unavailable install \
+RUN dnf -y install --skip-unavailable \
       @sway-desktop-environment \
       aspell \
       aspell-de \
